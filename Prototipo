@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quipu — Los Nudos del Tiempo · Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --ground: #241a13;
+    --ground-deep: #120c08;
+    --cord: #6b4a2b;
+    --cord-light: #8a6a44;
+    --ochre: #c8822a;
+    --ochre-bright: #e5a54d;
+    --terracotta: #9a3b1f;
+    --gold: #d9b363;
+    --cream: #ede1c7;
+    --cream-soft: #d4c4a0;
+    --parchment: #e8dcc0;
+    --accent: #3a4a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Work Sans', sans-serif;
+    color: var(--cream);
+    background: var(--ground-deep);
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(200, 130, 42, 0.08), transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(154, 59, 31, 0.07), transparent 50%),
+      linear-gradient(180deg, var(--ground) 0%, var(--ground-deep) 100%);
+    position: relative;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.25;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.4 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+  }
+
+  /* Decorative textile border at edges */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0.4), transparent 8%, transparent 92%, rgba(0,0,0,0.4)),
+      linear-gradient(180deg, rgba(0,0,0,0.4), transparent 8%, transparent 92%, rgba(0,0,0,0.4));
+  }
+
+  .stage {
+    position: relative;
+    z-index: 3;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 28px 48px;
+    gap: 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid rgba(217, 179, 99, 0.2);
+    padding-bottom: 16px;
+  }
+
+  .title-block h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(28px, 3.6vw, 44px);
+    letter-spacing: 0.02em;
+    color: var(--cream);
+    line-height: 1;
+  }
+
+  .title-block h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .title-block .subtitle {
+    margin-top: 4px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
+    opacity: 0.65;
+  }
+
+  .chapter-indicator {
+    text-align: right;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .chapter-indicator .roman {
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--ochre-bright);
+    line-height: 1;
+  }
+  .chapter-indicator .label {
+    font-family: 'Work Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  /* Main playing area */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  /* Parchment card with narrative clue */
+  .parchment {
+    background: linear-gradient(135deg, var(--parchment) 0%, #d9c89e 100%);
+    color: var(--ink);
+    padding: 32px 32px 36px;
+    border-radius: 2px;
+    box-shadow:
+      0 2px 0 rgba(0,0,0,0.15),
+      0 20px 40px rgba(0,0,0,0.35),
+      inset 0 0 60px rgba(139, 90, 40, 0.15);
+    position: relative;
+    transform: rotate(-0.8deg);
+    max-width: 440px;
+    justify-self: center;
+  }
+
+  .parchment::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(106, 74, 43, 0.25);
+    pointer-events: none;
+  }
+
+  .parchment .filed {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(26, 20, 16, 0.55);
+    margin-bottom: 14px;
+  }
+
+  .parchment h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 18px;
+    letter-spacing: 0.01em;
+  }
+
+  .parchment .clue {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    line-height: 1.55;
+    color: rgba(26, 20, 16, 0.85);
+    margin-bottom: 20px;
+  }
+
+  .parchment .hint-reveal {
+    font-size: 12px;
+    color: rgba(26, 20, 16, 0.6);
+    border-top: 1px dashed rgba(106, 74, 43, 0.3);
+    padding-top: 12px;
+    min-height: 28px;
+    line-height: 1.5;
+  }
+
+  .parchment .hint-reveal::before {
+    content: '✦ Voz Ancestral — ';
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(154, 59, 31, 0.65);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* Quipu cord area */
+  .quipu-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+  }
+
+  .main-cord {
+    position: relative;
+    width: 420px;
+    height: 8px;
+    background: linear-gradient(90deg, transparent 0%, var(--cord) 10%, var(--cord-light) 50%, var(--cord) 90%, transparent 100%);
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+
+  .main-cord::before, .main-cord::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 24px;
+    height: 16px;
+    background: var(--cord);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+  .main-cord::before { left: -12px; }
+  .main-cord::after { right: -12px; }
+
+  .strands {
+    display: flex;
+    gap: 60px;
+    margin-top: -4px;
+  }
+
+  .strand {
+    width: 3px;
+    height: 140px;
+    background: linear-gradient(180deg, var(--cord) 0%, var(--cord-light) 100%);
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .strand:hover { background: var(--ochre); }
+  .strand.selected-target {
+    background: var(--ochre-bright);
+    box-shadow: 0 0 12px rgba(229, 165, 77, 0.6);
+  }
+
+  .strand .slot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    border: 1px dashed rgba(237, 225, 199, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(36, 26, 19, 0.4);
+    backdrop-filter: blur(2px);
+  }
+
+  .strand .slot.filled { border-style: solid; border-color: var(--gold); }
+
+  .strand .label {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--cream-soft);
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+
+  /* Knot shapes rendered with SVG */
+  .knot {
+    width: 40px;
+    height: 40px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Footer: knot inventory and controls */
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid rgba(217, 179, 99, 0.2);
+  }
+
+  .inventory {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .inventory-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
+    opacity: 0.6;
+  }
+
+  .knots-row {
+    display: flex;
+    gap: 14px;
+  }
+
+  .knot-option {
+    width: 64px;
+    height: 64px;
+    border: 1px solid rgba(217, 179, 99, 0.3);
+    border-radius: 6px;
+    background: rgba(26, 20, 16, 0.5);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    position: relative;
+  }
+
+  .knot-option:hover {
+    border-color: var(--ochre);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+  }
+
+  .knot-option.selected {
+    border-color: var(--ochre-bright);
+    background: rgba(200, 130, 42, 0.15);
+    box-shadow: 0 0 16px rgba(229, 165, 77, 0.35);
+  }
+
+  .knot-option .knot-name {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    color: var(--cream-soft);
+    opacity: 0.75;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .btn {
+    font-family: 'Work Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid var(--gold);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn:hover {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .btn.primary {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: var(--cream);
+  }
+
+  .btn.primary:hover {
+    background: var(--ochre);
+    border-color: var(--ochre);
+  }
+
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-reset {
+    font-size: 10px;
+    padding: 6px 16px;
+    border: none;
+    color: var(--cream-soft);
+    background: transparent;
+    opacity: 0.5;
+  }
+  .btn-reset:hover { opacity: 1; background: transparent; color: var(--ochre); }
+
+  /* Modal overlay for victory */
+  .veil {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 12, 8, 0.92);
+    backdrop-filter: blur(6px);
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .veil.show { display: flex; opacity: 1; }
+
+  .reveal {
+    max-width: 520px;
+    text-align: center;
+    padding: 48px 56px;
+    border: 1px solid rgba(217, 179, 99, 0.3);
+    background: linear-gradient(180deg, rgba(36, 26, 19, 0.8), rgba(18, 12, 8, 0.8));
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .veil.show .reveal { transform: translateY(0); }
+
+  .reveal .tag {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .reveal h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 28px;
+    color: var(--cream);
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+
+  .reveal .fragment {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--cream-soft);
+    margin-bottom: 32px;
+  }
+
+  .reveal .ornament {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .reveal .ornament::before, .reveal .ornament::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+  .reveal .ornament::before { left: -10px; }
+  .reveal .ornament::after { right: -10px; }
+
+  /* Shake animation for wrong answer */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .shake { animation: shake 0.4s ease-in-out; }
+
+  /* Knot entry animation */
+  @keyframes settle {
+    0% { transform: translate(-50%, -180%) scale(0.5); opacity: 0; }
+    60% { transform: translate(-50%, -45%) scale(1.1); }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+  .placed-knot { animation: settle 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  /* Level transition */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.6s ease; }
+
+  /* Footer note */
+  .dev-note {
+    position: fixed;
+    bottom: 10px;
+    right: 20px;
+    z-index: 4;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
+    opacity: 0.35;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <header class="header">
+    <div class="title-block">
+      <h1>Quipu <em>— Los Nudos del Tiempo</em></h1>
+      <div class="subtitle">Lucía · Capítulo I · Agricultura</div>
+    </div>
+    <div class="chapter-indicator">
+      <div class="roman" id="levelRoman">I</div>
+      <div class="label">Nivel <span id="levelNum">1</span> de 3</div>
+    </div>
+  </header>
+
+  <main class="main" id="mainArea">
+    <section class="parchment fade-in" id="parchment">
+      <div class="filed">Ficha arqueológica · Cusco, 1583</div>
+      <h2 id="clueTitle">La cosecha del valle</h2>
+      <p class="clue" id="clueText">—</p>
+      <div class="hint-reveal" id="hintText">Elige un nudo, Lucía. Luego deja que tu mano encuentre la cuerda que lo espera.</div>
+    </section>
+
+    <section class="quipu-area fade-in" id="quipuArea">
+      <div class="main-cord"></div>
+      <div class="strands" id="strands"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="inventory">
+      <div class="inventory-label">Inventario de nudos</div>
+      <div class="knots-row" id="inventory"></div>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="verifyBtn">Verificar quipu</button>
+      <button class="btn-reset" id="resetBtn">Reiniciar nivel</button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- Modal de revelación narrativa -->
+<div class="veil" id="veil">
+  <div class="reveal">
+    <div class="tag">Fragmento recuperado</div>
+    <div class="ornament"></div>
+    <h3 id="revealTitle">—</h3>
+    <p class="fragment" id="revealText">—</p>
+    <button class="btn" id="continueBtn">Continuar</button>
+  </div>
+</div>
+
+<div class="dev-note">Prototipo · v0.1</div>
+
+<script>
+  // Definiciones de nudos: cada uno tiene un ícono SVG distintivo y un "valor" histórico
+  const KNOT_TYPES = {
+    simple: {
+      name: 'Simple',
+      description: 'Unidad',
+      svg: `<svg viewBox="0 0 40 40" width="36" height="36">
+        <ellipse cx="20" cy="20" rx="9" ry="7" fill="#c8822a" stroke="#1a1410" stroke-width="1.2"/>
+        <ellipse cx="20" cy="19" rx="5" ry="3" fill="#e5a54d" opacity="0.7"/>
+      </svg>`
+    },
+    largo: {
+      name: 'Largo',
+      description: 'Decenas',
+      svg: `<svg viewBox="0 0 40 40" width="36" height="36">
+        <rect x="10" y="12" width="20" height="16" rx="4" fill="#9a3b1f" stroke="#1a1410" stroke-width="1.2"/>
+        <line x1="14" y1="15" x2="26" y2="15" stroke="#e5a54d" stroke-width="0.8" opacity="0.6"/>
+        <line x1="14" y1="20" x2="26" y2="20" stroke="#e5a54d" stroke-width="0.8" opacity="0.6"/>
+        <line x1="14" y1="25" x2="26" y2="25" stroke="#e5a54d" stroke-width="0.8" opacity="0.6"/>
+      </svg>`
+    },
+    ocho: {
+      name: 'Ocho',
+      description: 'Cero / vacío',
+      svg: `<svg viewBox="0 0 40 40" width="36" height="36">
+        <path d="M 14 14 Q 20 8 26 14 Q 20 20 14 26 Q 20 32 26 26 Q 20 20 14 14 Z"
+              fill="none" stroke="#d9b363" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>`
+    },
+    doble: {
+      name: 'Doble',
+      description: 'Marcador',
+      svg: `<svg viewBox="0 0 40 40" width="36" height="36">
+        <ellipse cx="20" cy="15" rx="8" ry="5" fill="#3a4a3a" stroke="#1a1410" stroke-width="1.2"/>
+        <ellipse cx="20" cy="25" rx="8" ry="5" fill="#3a4a3a" stroke="#1a1410" stroke-width="1.2"/>
+        <ellipse cx="20" cy="14" rx="4" ry="2" fill="#6a8069" opacity="0.8"/>
+        <ellipse cx="20" cy="24" rx="4" ry="2" fill="#6a8069" opacity="0.8"/>
+      </svg>`
+    }
+  };
+
+  // Los tres niveles del prototipo
+  const LEVELS = [
+    {
+      num: 1,
+      clueTitle: 'La cosecha del valle',
+      clueText: '"Tres parcelas en el valle bajo. Tres cosechas simples, una detrás de otra. Así lo registró el quipucamayoc del Inca Pachacútec."',
+      hint: 'Tres nudos iguales, todos del mismo tipo más modesto.',
+      strandLabels: ['Parcela 1', 'Parcela 2', 'Parcela 3'],
+      solution: ['simple', 'simple', 'simple'],
+      reveal: {
+        title: 'El valle bajo del Urubamba',
+        text: 'En las terrazas de menor altitud, los registradores llevaban cuenta de las cosechas más regulares. Tres parcelas, tres nudos simples: la base del sustento del ayllu.'
+      }
+    },
+    {
+      num: 2,
+      clueTitle: 'El año de la abundancia',
+      clueText: '"Aquel año la primera cosecha fue tan grande que hubo que contar por decenas. La segunda, escasa como de costumbre. La tercera, nada: la helada la tomó."',
+      hint: 'Decenas primero, luego unidad, luego vacío.',
+      strandLabels: ['Primera', 'Segunda', 'Tercera'],
+      solution: ['largo', 'simple', 'ocho'],
+      reveal: {
+        title: 'Las heladas de Anta',
+        text: 'El quipu guardaba no solo lo que hubo, sino también lo que faltó. El nudo en forma de ocho marcaba el silencio del campo: ausencia registrada con la misma precisión que la abundancia.'
+      }
+    },
+    {
+      num: 3,
+      clueTitle: 'El tributo señalado',
+      clueText: '"Dos marcas dobles, porque era doble el tributo ese año. Y en medio, una decena de tejidos. El orden importaba tanto como la cuenta."',
+      hint: 'Los marcadores enmarcan la cifra central.',
+      strandLabels: ['Marca', 'Tejidos', 'Marca'],
+      solution: ['doble', 'largo', 'doble'],
+      reveal: {
+        title: 'El tributo al Cusco',
+        text: 'Los nudos dobles funcionaban como signos de puntuación: anunciaban que lo que contenían no era una cuenta ordinaria, sino un registro solemne. Leer un quipu era también leer sus silencios y sus énfasis.'
+      }
+    }
+  ];
+
+  let currentLevel = 0;
+  let selectedKnot = null;
+  let placed = [null, null, null];
+
+  const $parchment = document.getElementById('parchment');
+  const $clueTitle = document.getElementById('clueTitle');
+  const $clueText = document.getElementById('clueText');
+  const $hintText = document.getElementById('hintText');
+  const $strands = document.getElementById('strands');
+  const $inventory = document.getElementById('inventory');
+  const $verifyBtn = document.getElementById('verifyBtn');
+  const $resetBtn = document.getElementById('resetBtn');
+  const $veil = document.getElementById('veil');
+  const $revealTitle = document.getElementById('revealTitle');
+  const $revealText = document.getElementById('revealText');
+  const $continueBtn = document.getElementById('continueBtn');
+  const $levelNum = document.getElementById('levelNum');
+  const $levelRoman = document.getElementById('levelRoman');
+  const $quipuArea = document.getElementById('quipuArea');
+
+  function renderLevel() {
+    const lvl = LEVELS[currentLevel];
+    placed = [null, null, null];
+    selectedKnot = null;
+
+    $levelNum.textContent = lvl.num;
+    $levelRoman.textContent = ['I', 'II', 'III'][currentLevel];
+    $clueTitle.textContent = lvl.clueTitle;
+    $clueText.textContent = lvl.clueText;
+    $hintText.textContent = 'Elige un nudo, Lucía. Luego deja que tu mano encuentre la cuerda que lo espera.';
+
+    // Render strands
+    $strands.innerHTML = '';
+    lvl.strandLabels.forEach((label, i) => {
+      const strand = document.createElement('div');
+      strand.className = 'strand';
+      strand.dataset.idx = i;
+      strand.innerHTML = `
+        <div class="slot" data-idx="${i}"></div>
+        <div class="label">${label}</div>
+      `;
+      strand.addEventListener('click', () => placeOnStrand(i));
+      $strands.appendChild(strand);
+    });
+
+    // Render inventory
+    $inventory.innerHTML = '';
+    Object.entries(KNOT_TYPES).forEach(([key, knot]) => {
+      const opt = document.createElement('div');
+      opt.className = 'knot-option';
+      opt.dataset.type = key;
+      opt.innerHTML = `${knot.svg}<div class="knot-name">${knot.name}</div>`;
+      opt.addEventListener('click', () => selectKnot(key, opt));
+      $inventory.appendChild(opt);
+    });
+
+    $parchment.classList.remove('fade-in');
+    $quipuArea.classList.remove('fade-in');
+    void $parchment.offsetWidth;
+    $parchment.classList.add('fade-in');
+    $quipuArea.classList.add('fade-in');
+  }
+
+  function selectKnot(key, el) {
+    selectedKnot = key;
+    document.querySelectorAll('.knot-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    document.querySelectorAll('.strand').forEach(s => s.classList.add('selected-target'));
+    setTimeout(() => document.querySelectorAll('.strand').forEach(s => s.classList.remove('selected-target')), 800);
+  }
+
+  function placeOnStrand(idx) {
+    if (!selectedKnot) {
+      $hintText.textContent = 'El nudo aún no ha sido elegido. Mira el inventario, Lucía. El quipu espera.';
+      return;
+    }
+    placed[idx] = selectedKnot;
+    const slot = document.querySelector(`.slot[data-idx="${idx}"]`);
+    slot.innerHTML = `<div class="knot placed-knot">${KNOT_TYPES[selectedKnot].svg}</div>`;
+    slot.classList.add('filled');
+    selectedKnot = null;
+    document.querySelectorAll('.knot-option').forEach(o => o.classList.remove('selected'));
+    $hintText.textContent = 'Bien hecho. Cada nudo en su lugar es una palabra recuperada. Continúa.';
+  }
+
+  function verify() {
+    const lvl = LEVELS[currentLevel];
+    if (placed.some(p => p === null)) {
+      $hintText.textContent = 'Las cuerdas aún guardan silencio, Lucía. Ningún quipu se lee a medias.';
+      $parchment.classList.add('shake');
+      setTimeout(() => $parchment.classList.remove('shake'), 400);
+      return;
+    }
+    const correct = placed.every((p, i) => p === lvl.solution[i]);
+    if (correct) {
+      triggerReveal();
+    } else {
+      $hintText.textContent = 'El quipu no responde. La ficha habla con más capas de las que parece. Vuelve a leerla, Lucía.';
+      $quipuArea.classList.add('shake');
+      setTimeout(() => $quipuArea.classList.remove('shake'), 400);
+    }
+  }
+
+  function triggerReveal() {
+    const r = LEVELS[currentLevel].reveal;
+    $revealTitle.textContent = r.title;
+    $revealText.textContent = r.text;
+    $veil.classList.add('show');
+  }
+
+  function nextLevel() {
+    $veil.classList.remove('show');
+    currentLevel++;
+    if (currentLevel >= LEVELS.length) {
+      // Cierre del prototipo
+      $clueTitle.textContent = 'Los tres quipus restaurados';
+      $clueText.textContent = '"Has devuelto tres memorias al mundo, Lucía. El Tawantinsuyu aguarda en los capítulos que vendrán: la astronomía, los tributos, la genealogía real."';
+      $hintText.textContent = 'El hilo que une el pasado con el presente eres tú. El Capítulo II comienza pronto.';
+      $strands.innerHTML = '';
+      $inventory.innerHTML = '';
+      $verifyBtn.disabled = true;
+      $resetBtn.disabled = true;
+      return;
+    }
+    renderLevel();
+  }
+
+  function reset() {
+    renderLevel();
+  }
+
+  $verifyBtn.addEventListener('click', verify);
+  $resetBtn.addEventListener('click', reset);
+  $continueBtn.addEventListener('click', nextLevel);
+
+  renderLevel();
+</script>
+
+</body>
+</html>
